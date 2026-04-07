@@ -1,0 +1,113 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model User {
+  id            String   @id @default(uuid())
+  username      String
+  email         String   @unique
+  password      String
+  skills        String[]
+  experience    Int
+  photo         String?
+  bio           String?
+  reputation    Int      @default(0)
+  role          String
+  isActive      Boolean  @default(true)
+
+  tickets       Ticket[]
+  answers       Answer[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Ticket {
+  id               String   @id @default(uuid())
+  title            String
+  description      String
+  status           String
+  priority         String
+  deadline         DateTime?
+
+  createdById      String
+  createdBy        User     @relation(fields: [createdById], references: [id])
+
+  relatedSkills    String[]
+
+  helpfulNote      String?
+  aiSummary        String?
+  aiGeneratedAnswer String?
+
+  isSpam           Boolean  @default(false)
+  spamScore        Float?
+  isApproved       Boolean  @default(false)
+
+  answers          Answer[]
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Answer {
+  id          String   @id @default(uuid())
+  content     String
+
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  upvotes     Int      @default(0)
+  downvotes   Int      @default(0)
+  isAccepted  Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Notification {
+  id            String   @id @default(uuid())
+  userId        String
+  message       String
+  type          String
+  relatedTicket String?
+
+  isRead        Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  ticketId    String
+  reportedBy  String?
+  type        String
+  reason      String
+  isResolved  Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+
+  userId    String
+  ratedBy   String
+  ticketId  String
+
+  score     Int
+  feedback  String?
+
+  createdAt DateTime @default(now())
+}
